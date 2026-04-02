@@ -374,8 +374,41 @@ document.addEventListener('DOMContentLoaded', () => {
     renderHistory();
 });
 
+// ============================================
+// TASA DE CAMBIO
+// ============================================
+
+/** Obtiene el dólar observado desde mindicador.cl y actualiza el campo */
+async function fetchExchangeRate() {
+    const btn = document.getElementById('fetchRateBtn');
+    const status = document.getElementById('usdRateStatus');
+    btn.disabled = true;
+    btn.textContent = '…';
+    status.textContent = '';
+    status.className = 'usd-rate-status';
+    try {
+        const res = await fetch('https://mindicador.cl/api/dolar');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const valor = Math.round(data.serie[0].valor);
+        const fecha = new Date(data.serie[0].fecha);
+        const fechaStr = fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
+        document.getElementById('usdRate').value = valor;
+        window.storage.setExchangeRate(valor);
+        status.textContent = '1 USD = $' + valor.toLocaleString('es-CL') + ' CLP · ' + fechaStr;
+        status.className = 'usd-rate-status ok';
+    } catch {
+        status.textContent = 'No se pudo obtener la tasa. Ingrésala manualmente.';
+        status.className = 'usd-rate-status error';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Actualizar';
+    }
+}
+
 // Exponer funciones globales llamadas desde el HTML
 window.toggleManualRate = toggleManualRate;
+window.fetchExchangeRate = fetchExchangeRate;
 window.addDay = addDay;
 window.removeDay = removeDay;
 window.calcularTodo = calcularTodo;

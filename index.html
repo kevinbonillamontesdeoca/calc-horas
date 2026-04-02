@@ -52,7 +52,11 @@
 
             <div class="field">
                 <label for="usdRate">Tasa de cambio USD (1 USD = X CLP)</label>
-                <input type="number" id="usdRate" min="1" step="1" placeholder="Ej: 900">
+                <div class="usd-rate-wrap">
+                    <input type="number" id="usdRate" min="1" step="1" placeholder="Ej: 900">
+                    <button class="btn-fetch-rate" id="fetchRateBtn" onclick="fetchExchangeRate()">Actualizar</button>
+                </div>
+                <div class="usd-rate-status" id="usdRateStatus"></div>
             </div>
         </div>
 

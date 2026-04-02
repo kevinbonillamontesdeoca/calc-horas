@@ -179,6 +179,37 @@ header p {
     outline: none;
 }
 
+/* Tasa de cambio USD con botón */
+.usd-rate-wrap {
+    display: flex;
+    gap: 8px;
+}
+.usd-rate-wrap input {
+    flex: 1;
+}
+.btn-fetch-rate {
+    background: #3d2f22;
+    color: #f5f0eb;
+    border: none;
+    border-radius: 7px;
+    padding: 0 14px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+}
+.btn-fetch-rate:hover { background: #5a4535; }
+.btn-fetch-rate:disabled { background: #b8a898; cursor: default; }
+.usd-rate-status {
+    font-size: 11px;
+    margin-top: 5px;
+    min-height: 16px;
+}
+.usd-rate-status.ok    { color: #6a8f5a; }
+.usd-rate-status.error { color: #b85a4a; }
+
 /* Chip tasa activa */
 .active-rate {
     display: inline-flex;
