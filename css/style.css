@@ -184,20 +184,17 @@ header p {
     display: flex;
     gap: 8px;
 }
-.usd-rate-wrap input {
-    flex: 1;
-}
 .btn-fetch-rate {
     background: #3d2f22;
     color: #f5f0eb;
     border: none;
     border-radius: 7px;
-    padding: 0 14px;
-    font-size: 12px;
-    font-weight: 500;
-    font-family: 'Inter', sans-serif;
+    padding: 0 12px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    white-space: nowrap;
     transition: background 0.15s;
 }
 .btn-fetch-rate:hover { background: #5a4535; }

@@ -173,7 +173,7 @@ function calcularTodo() {
         return;
     }
 
-    const usdRate = parseFloat(document.getElementById('usdRate').value) || 900;
+    const usdRate = window.storage.getExchangeRate() || 900;
     const days = document.querySelectorAll('#daysContainer .day-entry');
 
     if (days.length === 0) {
@@ -353,16 +353,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (savedSalary) document.getElementById('monthlySalary').value = savedSalary;
     if (savedHours) document.getElementById('weeklyHours').value = savedHours;
-    if (savedUsd) document.getElementById('usdRate').value = savedUsd;
+    if (savedUsd) {
+        const status = document.getElementById('usdRateStatus');
+        status.textContent = '1 USD = $' + savedUsd.toLocaleString('es-CL') + ' CLP';
+        status.className = 'usd-rate-status ok';
+    }
 
     // Listeners reactivos
     document.getElementById('monthlySalary').addEventListener('input', updateValorHora);
     document.getElementById('weeklyHours').addEventListener('input', updateValorHora);
     document.getElementById('manualRate').addEventListener('input', updateActiveRateChip);
-    document.getElementById('usdRate').addEventListener('input', () => {
-        const rate = parseFloat(document.getElementById('usdRate').value);
-        if (!isNaN(rate) && rate > 0) window.storage.setExchangeRate(rate);
-    });
 
     // Calcular valor hora inicial si hay datos guardados
     if (savedSalary && savedHours) updateValorHora();
@@ -383,7 +383,7 @@ async function fetchExchangeRate() {
     const btn = document.getElementById('fetchRateBtn');
     const status = document.getElementById('usdRateStatus');
     btn.disabled = true;
-    btn.textContent = '…';
+    btn.style.opacity = '0.5';
     status.textContent = '';
     status.className = 'usd-rate-status';
     try {
@@ -393,16 +393,15 @@ async function fetchExchangeRate() {
         const valor = Math.round(data.serie[0].valor);
         const fecha = new Date(data.serie[0].fecha);
         const fechaStr = fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
-        document.getElementById('usdRate').value = valor;
         window.storage.setExchangeRate(valor);
         status.textContent = '1 USD = $' + valor.toLocaleString('es-CL') + ' CLP · ' + fechaStr;
         status.className = 'usd-rate-status ok';
     } catch {
-        status.textContent = 'No se pudo obtener la tasa. Ingrésala manualmente.';
+        status.textContent = 'No se pudo obtener la tasa. Intenta de nuevo.';
         status.className = 'usd-rate-status error';
     } finally {
         btn.disabled = false;
-        btn.textContent = 'Actualizar';
+        btn.style.opacity = '';
     }
 }
 
