@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Ingreso por días</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f0ebe3;
+    color: #3d2f22;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { font-size: 20px; font-weight: 600; color: #3d2f22; letter-spacing: -0.3px; }
+  header p { font-size: 12px; color: #a89880; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(61,47,34,0.07); }
+  .card-label { font-size: 10px; font-weight: 600; color: #a89880; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 11px; color: #a89880; margin-bottom: 4px; }
+  .field input[type="number"],
+  .field input[type="date"] {
+    width: 100%;
+    background: #f5f0eb;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #3d2f22;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f5f0eb; border-radius: 7px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .toggle-row span { font-size: 13px; color: #5a4a3a; }
+  .toggle { width: 36px; height: 20px; background: #d4c9bc; border-radius: 10px; position: relative; cursor: pointer; transition: background 0.2s; }
+  .toggle.on { background: #3d2f22; }
+  .toggle::after { content: ''; position: absolute; width: 14px; height: 14px; background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: left 0.2s; }
+  .toggle.on::after { left: 19px; }
+
+  /* ── Configuración global ── */
+  .config-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* ── Lista de días ── */
+  .day-entry {
+    border: 1.5px solid #f0ebe4;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .day-entry.active { border-color: #c4a882; background: #fffdf9; }
+  .day-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+  }
+  .day-badge {
+    font-size: 11px; font-weight: 600; color: #7a6a5a;
+    background: #f5f0eb; border-radius: 20px; padding: 3px 10px;
+  }
+  .day-date { font-size: 12px; color: #a89880; }
+  .day-remove {
+    width: 22px; height: 22px; background: #f5f0eb; border: none; border-radius: 50%;
+    font-size: 14px; color: #a89880; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-family: monospace; line-height: 1;
+  }
+  .day-hours { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .hour-field label { display: block; font-size: 10px; color: #a89880; margin-bottom: 3px; }
+  .hour-field input {
+    width: 100%; background: #f5f0eb; border: none; border-radius: 6px;
+    padding: 8px 10px; font-size: 14px; color: #3d2f22; font-family: 'Inter', sans-serif; outline: none; text-align: center;
+  }
+  .day-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 0; font-size: 12px; color: #7a6a5a;
+  }
+  .toggle-sm { width: 28px; height: 16px; background: #d4c9bc; border-radius: 8px; position: relative; cursor: pointer; }
+  .toggle-sm.on { background: #8a5c30; }
+  .toggle-sm::after { content: ''; position: absolute; width: 10px; height: 10px; background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: left 0.2s; }
+  .toggle-sm.on::after { left: 15px; }
+
+  /* ── Add day button ── */
+  .btn-add-day {
+    width: 100%; background: transparent; border: 1.5px dashed #c4b9ac;
+    border-radius: 10px; padding: 12px; font-size: 13px; color: #a89880;
+    font-family: 'Inter', sans-serif; cursor: pointer; text-align: center;
+    margin-bottom: 10px; transition: border-color 0.2s, color 0.2s;
+  }
+
+  /* ── Botones acción ── */
+  .btn-primary {
+    width: 100%; background: #3d2f22; color: #f5f0eb;
+    border: none; border-radius: 8px; padding: 13px;
+    font-size: 14px; font-weight: 500; font-family: 'Inter', sans-serif; cursor: pointer; margin-top: 4px;
+  }
+  .btn-ghost {
+    flex: 1; background: #f5f0eb; border: none; border-radius: 7px;
+    padding: 8px; font-size: 11px; font-weight: 500; color: #5a4a3a;
+    font-family: 'Inter', sans-serif; cursor: pointer;
+  }
+
+  /* ── Resultado ── */
+  .result-total { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
+  .amount-clp { font-size: 28px; font-weight: 700; color: #3d2f22; letter-spacing: -1px; }
+  .amount-usd { font-size: 13px; color: #a89880; text-align: right; }
+  .result-breakdown { border-top: 1px solid #f0ebe4; padding-top: 12px; }
+  .breakdown-row { display: flex; justify-content: space-between; font-size: 12px; color: #7a6a5a; padding: 3px 0; }
+  .breakdown-row.total { font-weight: 600; color: #3d2f22; border-top: 1px solid #f0ebe4; margin-top: 4px; padding-top: 6px; }
+  .breakdown-day-label { font-size: 10px; color: #a89880; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 10px; margin-bottom: 4px; font-weight: 600; }
+  .badge-domingo { display: inline-block; background: #f5ede3; color: #a06030; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-left: 6px; }
+
+  /* ── Historial ── */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 560px; }
+  thead th { background: #f5f0eb; color: #a89880; font-weight: 600; text-align: right; padding: 7px 10px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  thead th:first-child { text-align: left; }
+  tbody td { padding: 8px 10px; text-align: right; color: #5a4a3a; border-bottom: 1px solid #f5f0eb; white-space: nowrap; }
+  tbody td:first-child { text-align: left; font-weight: 500; color: #3d2f22; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .history-totals { background: #f5f0eb; border-radius: 7px; padding: 10px 12px; display: flex; justify-content: space-between; margin-bottom: 14px; }
+  .history-totals span { font-size: 11px; color: #7a6a5a; }
+  .history-totals strong { font-size: 13px; color: #3d2f22; display: block; }
+  .history-actions { display: flex; gap: 8px; margin-bottom: 14px; }
+
+  .container { max-width: 520px; margin: 0 auto; }
+
+  /* Annotation */
+  .note { background: #fff8f0; border-left: 3px solid #c4a882; border-radius: 0 7px 7px 0; padding: 8px 12px; font-size: 11px; color: #7a5030; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Horas Extras</h1>
+    <p>Código del Trabajo · Chile</p>
+  </header>
+
+  <!-- Configuración global -->
+  <div class="card">
+    <div class="card-label">Configuración</div>
+    <div class="config-row">
+      <div class="field">
+        <label>Valor hora normal (CLP)</label>
+        <input type="number" value="18000">
+      </div>
+      <div class="field">
+        <label>Tasa USD (1 USD = X CLP)</label>
+        <input type="number" value="900">
+      </div>
+    </div>
+  </div>
+
+  <!-- Días a registrar -->
+  <div class="card">
+    <div class="card-label">Días a registrar</div>
+
+    <div class="note">Ingresa las horas de cada día. Puedes agregar varios antes de calcular.</div>
+
+    <!-- Día 1 -->
+    <div class="day-entry active">
+      <div class="day-header">
+        <span class="day-badge">Día 1</span>
+        <span class="day-date">31 mar 2026</span>
+        <button class="day-remove">×</button>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Fecha</label>
+        <input type="date" value="2026-03-31">
+      </div>
+      <div class="day-hours">
+        <div class="hour-field">
+          <label>Hrs normales</label>
+          <input type="number" value="8">
+        </div>
+        <div class="hour-field">
+          <label>Hrs extra diurnas</label>
+          <input type="number" value="3">
+        </div>
+        <div class="hour-field">
+          <label>Hrs extra nocturnas</label>
+          <input type="number" value="1">
+        </div>
+      </div>
+      <div class="day-toggle">
+        <span>Domingo o festivo</span>
+        <div class="toggle-sm on"></div>
+      </div>
+    </div>
+
+    <!-- Día 2 -->
+    <div class="day-entry">
+      <div class="day-header">
+        <span class="day-badge">Día 2</span>
+        <span class="day-date">30 mar 2026</span>
+        <button class="day-remove">×</button>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Fecha</label>
+        <input type="date" value="2026-03-30">
+      </div>
+      <div class="day-hours">
+        <div class="hour-field">
+          <label>Hrs normales</label>
+          <input type="number" value="8">
+        </div>
+        <div class="hour-field">
+          <label>Hrs extra diurnas</label>
+          <input type="number" value="1">
+        </div>
+        <div class="hour-field">
+          <label>Hrs extra nocturnas</label>
+          <input type="number" value="0">
+        </div>
+      </div>
+      <div class="day-toggle">
+        <span>Domingo o festivo</span>
+        <div class="toggle-sm"></div>
+      </div>
+    </div>
+
+    <!-- Botón agregar día -->
+    <button class="btn-add-day">+ Agregar otro día</button>
+
+    <button class="btn-primary">Calcular todos los días</button>
+  </div>
+
+  <!-- Resultado (multi-día) -->
+  <div class="card">
+    <div class="card-label">Resultado</div>
+
+    <div class="result-total">
+      <div class="amount-clp">$693,000</div>
+      <div class="amount-usd">≈ 770.00 USD</div>
+    </div>
+
+    <div class="result-breakdown">
+      <div class="breakdown-day-label">31 mar <span class="badge-domingo">Dom/Festivo</span></div>
+      <div class="breakdown-row"><span>Base (8h)</span><span>$144,000</span></div>
+      <div class="breakdown-row"><span>Diurnas 1er tramo (2h × 1.5)</span><span>$54,000</span></div>
+      <div class="breakdown-row"><span>Diurnas 2do tramo (1h × 2.0)</span><span>$36,000</span></div>
+      <div class="breakdown-row"><span>Nocturnas 1er tramo (1h × 1.75)</span><span>$31,500</span></div>
+      <div class="breakdown-row"><span>Subtotal + recargo domingo</span><span>$531,000</span></div>
+
+      <div class="breakdown-day-label">30 mar</div>
+      <div class="breakdown-row"><span>Base (8h)</span><span>$144,000</span></div>
+      <div class="breakdown-row"><span>Diurnas 1er tramo (1h × 1.5)</span><span>$27,000</span></div>
+      <div class="breakdown-row"><span>Subtotal</span><span>$162,000</span></div>
+
+      <div class="breakdown-row total"><span>Total 2 días</span><span>$693,000</span></div>
+    </div>
+  </div>
+
+  <!-- Historial -->
+  <div class="card">
+    <div class="card-label">Historial</div>
+
+    <div class="history-totals">
+      <div><span>Acumulado CLP</span><strong>$693,000</strong></div>
+      <div style="text-align:right"><span>Acumulado USD</span><strong>770.00</strong></div>
+      <div style="text-align:right"><span>Días festivos</span><strong>1</strong></div>
+    </div>
+
+    <div class="history-actions">
+      <button class="btn-ghost">Exportar CSV</button>
+      <button class="btn-ghost">Limpiar historial</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Base/h</th>
+            <th>Norm.</th>
+            <th>D. 1er</th>
+            <th>D. 2do</th>
+            <th>N. 1er</th>
+            <th>N. 2do</th>
+            <th>Dom.</th>
+            <th>CLP</th>
+            <th>USD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>31 mar</td><td>18,000</td><td>8</td>
+            <td>54,000</td><td>36,000</td><td>31,500</td><td>—</td>
+            <td>Sí</td><td><strong>531,000</strong></td><td>590.00</td>
+          </tr>
+          <tr>
+            <td>30 mar</td><td>18,000</td><td>8</td>
+            <td>27,000</td><td>—</td><td>—</td><td>—</td>
+            <td>No</td><td><strong>162,000</strong></td><td>180.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

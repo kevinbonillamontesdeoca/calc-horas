@@ -1,0 +1,115 @@
+<h2>¿Cómo organizamos el contenido?</h2>
+<p class="subtitle">La estructura principal de la pantalla</p>
+
+<div class="cards">
+
+  <!-- Opción A: Stack vertical (una columna) -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f5f0eb; padding:16px; border-bottom:1px solid #e5ddd4;">
+      <div style="font-family:sans-serif; max-width:260px; margin:0 auto;">
+        <!-- Header -->
+        <div style="text-align:center; margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:600; color:#3d2f22;">Horas Extras</div>
+          <div style="font-size:10px; color:#a89880;">Legislación laboral chilena</div>
+        </div>
+        <!-- Form card -->
+        <div style="background:#fff; border-radius:8px; padding:12px; margin-bottom:8px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+          <div style="font-size:10px; color:#a89880; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Datos</div>
+          <div style="background:#f5f0eb; border-radius:5px; padding:7px 10px; margin-bottom:5px; font-size:11px; color:#5a4a3a;">Valor hora (CLP)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">
+            <div style="background:#f5f0eb; border-radius:5px; padding:7px 10px; font-size:11px; color:#5a4a3a;">Hrs diurnas</div>
+            <div style="background:#f5f0eb; border-radius:5px; padding:7px 10px; font-size:11px; color:#5a4a3a;">Hrs nocturnas</div>
+          </div>
+          <div style="background:#3d2f22; color:#f5f0eb; border-radius:5px; padding:7px; text-align:center; font-size:11px; font-weight:500;">Calcular</div>
+        </div>
+        <!-- Result card -->
+        <div style="background:#fff; border-radius:8px; padding:12px; margin-bottom:8px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+          <div style="font-size:10px; color:#a89880; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Resultado</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; color:#a89880;">Total</span>
+            <span style="font-size:16px; font-weight:700; color:#3d2f22;">$54,000</span>
+          </div>
+          <div style="font-size:10px; color:#a89880; text-align:right;">≈ 60.00 USD</div>
+        </div>
+        <!-- History card -->
+        <div style="background:#fff; border-radius:8px; padding:12px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+          <div style="font-size:10px; color:#a89880; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Historial</div>
+          <div style="border-bottom:1px solid #f0ebe4; padding-bottom:5px; margin-bottom:5px; font-size:10px; color:#5a4a3a; display:flex; justify-content:space-between;"><span>30 mar</span><span>$54,000</span></div>
+          <div style="font-size:10px; color:#5a4a3a; display:flex; justify-content:space-between;"><span>29 mar</span><span>$36,000</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Una columna</h3>
+      <p>Todo en stack vertical. Simple, funciona igual en móvil y desktop.</p>
+    </div>
+  </div>
+
+  <!-- Opción B: Split — form izquierda, resultado derecha -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f5f0eb; padding:16px; border-bottom:1px solid #e5ddd4;">
+      <div style="font-family:sans-serif; display:flex; gap:8px;">
+        <!-- Left: form -->
+        <div style="flex:1; background:#fff; border-radius:8px; padding:12px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+          <div style="font-size:10px; color:#a89880; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Datos</div>
+          <div style="background:#f5f0eb; border-radius:5px; padding:7px 8px; margin-bottom:5px; font-size:10px; color:#5a4a3a;">Valor hora</div>
+          <div style="background:#f5f0eb; border-radius:5px; padding:7px 8px; margin-bottom:5px; font-size:10px; color:#5a4a3a;">Hrs diurnas</div>
+          <div style="background:#f5f0eb; border-radius:5px; padding:7px 8px; margin-bottom:5px; font-size:10px; color:#5a4a3a;">Hrs nocturnas</div>
+          <div style="background:#f5f0eb; border-radius:5px; padding:7px 8px; margin-bottom:8px; font-size:10px; color:#5a4a3a;">USD rate</div>
+          <div style="background:#3d2f22; color:#f5f0eb; border-radius:5px; padding:7px; text-align:center; font-size:10px; font-weight:500;">Calcular</div>
+        </div>
+        <!-- Right: result + history -->
+        <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+          <div style="background:#fff; border-radius:8px; padding:12px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+            <div style="font-size:10px; color:#a89880; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Resultado</div>
+            <div style="font-size:18px; font-weight:700; color:#3d2f22;">$54,000</div>
+            <div style="font-size:10px; color:#a89880;">≈ 60.00 USD</div>
+          </div>
+          <div style="background:#fff; border-radius:8px; padding:12px; flex:1; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+            <div style="font-size:10px; color:#a89880; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Historial</div>
+            <div style="font-size:10px; color:#5a4a3a; display:flex; justify-content:space-between; padding-bottom:4px; border-bottom:1px solid #f0ebe4; margin-bottom:4px;"><span>30 mar</span><span>$54,000</span></div>
+            <div style="font-size:10px; color:#5a4a3a; display:flex; justify-content:space-between;"><span>29 mar</span><span>$36,000</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Dos columnas (desktop)</h3>
+      <p>Formulario a la izquierda, resultado e historial a la derecha. En móvil colapsa a una columna.</p>
+    </div>
+  </div>
+
+  <!-- Opción C: Top nav + contenido centrado -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f5f0eb; padding:0; border-bottom:1px solid #e5ddd4; overflow:hidden; border-radius:8px 8px 0 0;">
+      <!-- Nav top -->
+      <div style="background:#3d2f22; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; font-weight:600; color:#f5f0eb;">Horas Extras</span>
+        <div style="display:flex; gap:12px;">
+          <span style="font-size:10px; color:#a89880; cursor:pointer; border-bottom:1px solid #a89880; padding-bottom:1px;">Calcular</span>
+          <span style="font-size:10px; color:#6a5a4a;">Historial</span>
+        </div>
+      </div>
+      <!-- Content centrado -->
+      <div style="padding:16px; font-family:sans-serif;">
+        <div style="background:#fff; border-radius:8px; padding:12px; max-width:220px; margin:0 auto; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+          <div style="background:#f5f0eb; border-radius:5px; padding:7px 10px; margin-bottom:5px; font-size:10px; color:#5a4a3a;">Valor hora (CLP)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">
+            <div style="background:#f5f0eb; border-radius:5px; padding:7px 8px; font-size:10px; color:#5a4a3a;">Diurnas</div>
+            <div style="background:#f5f0eb; border-radius:5px; padding:7px 8px; font-size:10px; color:#5a4a3a;">Nocturnas</div>
+          </div>
+          <div style="background:#3d2f22; color:#f5f0eb; border-radius:5px; padding:7px; text-align:center; font-size:10px; margin-bottom:8px;">Calcular</div>
+          <div style="text-align:center; padding-top:8px; border-top:1px solid #f0ebe4;">
+            <div style="font-size:18px; font-weight:700; color:#3d2f22;">$54,000</div>
+            <div style="font-size:10px; color:#a89880;">≈ 60.00 USD</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Con barra de navegación</h3>
+      <p>Tabs entre Calcular e Historial. Muestra solo lo relevante, sin scroll largo.</p>
+    </div>
+  </div>
+
+</div>

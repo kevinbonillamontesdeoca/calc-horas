@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Horas Extras - Chile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Horas Extras</h1>
+            <p>Código del Trabajo · Chile</p>
+        </header>
+
+        <!-- PASO 1: Valor hora -->
+        <div class="card">
+            <div class="card-label">
+                <span class="step-num">1</span>
+                Tu valor hora
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="monthlySalary">Sueldo mensual bruto (CLP)</label>
+                    <input type="number" id="monthlySalary" min="0" step="10000" placeholder="Ej: 800000">
+                </div>
+                <div class="field">
+                    <label for="weeklyHours">Horas semanales contratadas</label>
+                    <input type="number" id="weeklyHours" min="1" max="80" placeholder="Ej: 45">
+                </div>
+            </div>
+
+            <div class="valor-hora-result">
+                <div>
+                    <div class="vhr-label">Tu valor hora es</div>
+                    <div class="vhr-amount" id="valorHoraDisplay">—</div>
+                    <div class="vhr-formula" id="valorHoraFormula"></div>
+                </div>
+                <button class="vhr-edit" id="toggleManualBtn" onclick="toggleManualRate()">
+                    Ajustar<br>manual
+                </button>
+            </div>
+
+            <div class="manual-rate-wrap" id="manualRateWrap">
+                <label for="manualRate">Valor hora manual (CLP)</label>
+                <input type="number" id="manualRate" min="0" placeholder="Ej: 5000">
+            </div>
+
+            <div class="field">
+                <label for="usdRate">Tasa de cambio USD (1 USD = X CLP)</label>
+                <input type="number" id="usdRate" min="1" step="1" placeholder="Ej: 900">
+            </div>
+        </div>
+
+        <!-- PASO 2: Días -->
+        <div class="card">
+            <div class="card-label">
+                <span class="step-num">2</span>
+                Días con horas extras
+            </div>
+
+            <div class="active-rate">
+                <span>Calculando con</span>
+                <strong id="activeRateChip">—</strong>
+            </div>
+
+            <div id="daysContainer"></div>
+
+            <button class="btn-add-day" onclick="addDay()">+ Agregar día</button>
+            <button class="btn-primary" onclick="calcularTodo()">Calcular todos los días</button>
+        </div>
+
+        <!-- RESULTADO -->
+        <div class="card result-card" id="resultCard">
+            <div class="card-label">
+                <span class="step-num">✓</span>
+                <span id="resultLabel">Resultado</span>
+            </div>
+            <div class="result-total">
+                <div class="amount-clp" id="totalClp">—</div>
+                <div class="amount-usd" id="totalUsd">—</div>
+            </div>
+            <div class="result-breakdown" id="resultBreakdown"></div>
+            <button class="btn-secondary" onclick="scrollToDays()">← Agregar más días</button>
+        </div>
+
+        <!-- HISTORIAL -->
+        <div class="card">
+            <div class="card-label">
+                <span class="step-num" style="background:#d4c9bc;color:#a89880;">H</span>
+                Historial
+            </div>
+
+            <div class="history-totals">
+                <div>
+                    <span>Acumulado CLP</span>
+                    <strong id="histTotalClp">$0</strong>
+                </div>
+                <div style="text-align:center">
+                    <span>Acumulado USD</span>
+                    <strong id="histTotalUsd">0.00</strong>
+                </div>
+                <div style="text-align:right">
+                    <span>Días festivos</span>
+                    <strong id="histFestivos">0</strong>
+                </div>
+            </div>
+
+            <div class="history-actions">
+                <button class="btn-ghost" onclick="exportCSV()">Exportar CSV</button>
+                <button class="btn-ghost" onclick="clearHistory()">Limpiar historial</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Valor/h</th>
+                            <th>Norm.</th>
+                            <th>D. 1er</th>
+                            <th>D. 2do</th>
+                            <th>N. 1er</th>
+                            <th>N. 2do</th>
+                            <th>Dom.</th>
+                            <th>CLP</th>
+                            <th>USD</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr>
+                            <td colspan="10" class="empty-history">Sin registros aún</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <p>Calculadora de horas extras según Código del Trabajo de Chile</p>
+        </footer>
+    </div>
+
+    <script src="js/calculator.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+</body>
+</html>
