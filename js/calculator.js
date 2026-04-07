@@ -9,15 +9,12 @@
 // ============================================
 
 const MULTIPLIERS = {
-    DIURNAL: {
-        FIRST_2_HOURS: 1.5,    // 6:00-22:00: primeras 2 horas
-        AFTER_2_HOURS: 2.0     // 6:00-22:00: desde la 3ra hora
+    FLAT: {
+        LOW:  1.25,
+        MID:  1.50,
+        HIGH: 1.75
     },
-    NOCTURNAL: {
-        FIRST_2_HOURS: 1.75,   // 22:00-6:00: primeras 2 horas
-        AFTER_2_HOURS: 2.25    // 22:00-6:00: desde la 3ra hora
-    },
-    SUNDAY_HOLIDAY: 2.0        // Recargo 100% (doble del subtotal)
+    SUNDAY_HOLIDAY: 2.0
 };
 
 const THRESHOLDS = {
@@ -31,92 +28,40 @@ const THRESHOLDS = {
 // ============================================
 
 /**
- * Calcula el pago por horas extras diurnas (6:00-22:00)
- * @param {number} hours - Cantidad de horas extras diurnas
+ * Calcula el pago por horas extras con un multiplicador plano
+ * @param {number} hours - Cantidad de horas extras
  * @param {number} baseRate - Valor por hora normal en CLP
- * @returns {number} Pago por horas diurnas, redondeado a 2 decimales
+ * @param {number} multiplier - Multiplicador a aplicar (ej: 1.25)
+ * @returns {number} Pago calculado, redondeado a 2 decimales
  */
-function calculateDiurnalOvertime(hours, baseRate) {
+function calculateFlatOvertime(hours, baseRate, multiplier) {
     if (!hours || hours <= 0) return 0;
-
-    let diurnalPay = 0;
-    if (hours > THRESHOLDS.FIRST_TIER) {
-        diurnalPay = THRESHOLDS.FIRST_TIER * baseRate * MULTIPLIERS.DIURNAL.FIRST_2_HOURS +
-                     (hours - THRESHOLDS.FIRST_TIER) * baseRate * MULTIPLIERS.DIURNAL.AFTER_2_HOURS;
-    } else {
-        diurnalPay = hours * baseRate * MULTIPLIERS.DIURNAL.FIRST_2_HOURS;
-    }
-
-    return roundCurrency(diurnalPay);
+    return roundCurrency(hours * baseRate * multiplier);
 }
 
 /**
- * Calcula el pago por horas extras nocturnas (22:00-6:00)
- * @param {number} hours - Cantidad de horas extras nocturnas
- * @param {number} baseRate - Valor por hora normal en CLP
- * @returns {number} Pago por horas nocturnas, redondeado a 2 decimales
- */
-function calculateNocturnalOvertime(hours, baseRate) {
-    if (!hours || hours <= 0) return 0;
-
-    let nocturnalPay = 0;
-    if (hours > THRESHOLDS.FIRST_TIER) {
-        nocturnalPay = THRESHOLDS.FIRST_TIER * baseRate * MULTIPLIERS.NOCTURNAL.FIRST_2_HOURS +
-                       (hours - THRESHOLDS.FIRST_TIER) * baseRate * MULTIPLIERS.NOCTURNAL.AFTER_2_HOURS;
-    } else {
-        nocturnalPay = hours * baseRate * MULTIPLIERS.NOCTURNAL.FIRST_2_HOURS;
-    }
-
-    return roundCurrency(nocturnalPay);
-}
-
-/**
- * Calcula el total de horas extras con recargo de domingo/festivo
- * @param {Object} params - Parámetros de cálculo
- * @param {number} params.baseRate - Valor por hora normal
- * @param {number} params.normalHours - Horas normales trabajadas
- * @param {number} params.dayOvertime - Horas extras diurnas
- * @param {number} params.nightOvertime - Horas extras nocturnas
- * @param {boolean} params.isSunday - Si es domingo o festivo
+ * Calcula el total de horas extras con multiplicadores planos y recargo domingo
+ * @param {Object} params
+ * @param {number} params.baseRate     - Valor por hora normal
+ * @param {number} params.normalHours  - Horas normales trabajadas
+ * @param {number} params.hours125     - Horas extras a 1.25x
+ * @param {number} params.hours150     - Horas extras a 1.50x
+ * @param {number} params.hours175     - Horas extras a 1.75x
+ * @param {boolean} params.isSunday    - Si es domingo o festivo
  * @returns {Object} Resultado con todos los valores calculados
  */
-function calculateOvertimeTotal({ baseRate, normalHours, dayOvertime, nightOvertime, isSunday }) {
+function calculateOvertimeTotal({ baseRate, normalHours, hours125, hours150, hours175, isSunday }) {
     const normalPay = roundCurrency(baseRate * normalHours);
+    const pay125    = calculateFlatOvertime(hours125, baseRate, MULTIPLIERS.FLAT.LOW);
+    const pay150    = calculateFlatOvertime(hours150, baseRate, MULTIPLIERS.FLAT.MID);
+    const pay175    = calculateFlatOvertime(hours175, baseRate, MULTIPLIERS.FLAT.HIGH);
 
-    // Calcular cada tramo directamente con su multiplicador correcto
-    const d1h = Math.min(THRESHOLDS.FIRST_TIER, dayOvertime);
-    const d2h = Math.max(0, dayOvertime - THRESHOLDS.FIRST_TIER);
-    const dayOvertime1 = roundCurrency(d1h * baseRate * MULTIPLIERS.DIURNAL.FIRST_2_HOURS);
-    const dayOvertime2 = roundCurrency(d2h * baseRate * MULTIPLIERS.DIURNAL.AFTER_2_HOURS);
-
-    const n1h = Math.min(THRESHOLDS.FIRST_TIER, nightOvertime);
-    const n2h = Math.max(0, nightOvertime - THRESHOLDS.FIRST_TIER);
-    const nightOvertime1 = roundCurrency(n1h * baseRate * MULTIPLIERS.NOCTURNAL.FIRST_2_HOURS);
-    const nightOvertime2 = roundCurrency(n2h * baseRate * MULTIPLIERS.NOCTURNAL.AFTER_2_HOURS);
-
-    const overtimeTotal = dayOvertime1 + dayOvertime2 + nightOvertime1 + nightOvertime2;
-    const subtotal = normalPay + overtimeTotal;
-
+    const overtimeTotal = pay125 + pay150 + pay175;
+    const subtotal      = normalPay + overtimeTotal;
     const sundayPremium = isSunday ? subtotal : 0;
-    const totalPay = subtotal + sundayPremium;
+    const totalPay      = subtotal + sundayPremium;
 
-    return {
-        normalPay,
-        dayOvertime: {
-            firstTier: dayOvertime1,
-            secondTier: dayOvertime2,
-            total: dayOvertime1 + dayOvertime2
-        },
-        nightOvertime: {
-            firstTier: nightOvertime1,
-            secondTier: nightOvertime2,
-            total: nightOvertime1 + nightOvertime2
-        },
-        overtimeTotal,
-        subtotal,
-        sundayPremium,
-        totalPay
-    };
+    return { normalPay, pay125, pay150, pay175, overtimeTotal, subtotal, sundayPremium, totalPay };
 }
 
 /**
@@ -157,8 +102,7 @@ function calculateHourlyRate(monthlySalary, weeklyHours) {
 window.calculator = {
     MULTIPLIERS,
     THRESHOLDS,
-    calculateDiurnalOvertime,
-    calculateNocturnalOvertime,
+    calculateFlatOvertime,
     calculateOvertimeTotal,
     calculateHourlyRate,
     convertToUSD,

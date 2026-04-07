@@ -117,18 +117,22 @@ function addDay() {
             <label>Fecha</label>
             <input type="date" class="d-fecha" value="${dateStr}">
         </div>
-        <div class="field-row-3">
+        <div class="field-row-4">
             <div class="hour-field">
                 <label>Hrs normales</label>
                 <input type="number" class="d-norm" value="8" min="0" max="24">
             </div>
             <div class="hour-field">
-                <label>Hrs diurnas extra</label>
-                <input type="number" class="d-diurna" value="0" min="0" max="24">
+                <label>Hrs × 1.25</label>
+                <input type="number" class="d-125" value="0" min="0" max="24">
             </div>
             <div class="hour-field">
-                <label>Hrs nocturnas extra</label>
-                <input type="number" class="d-nocturna" value="0" min="0" max="24">
+                <label>Hrs × 1.50</label>
+                <input type="number" class="d-150" value="0" min="0" max="24">
+            </div>
+            <div class="hour-field">
+                <label>Hrs × 1.75</label>
+                <input type="number" class="d-175" value="0" min="0" max="24">
             </div>
         </div>
         <div class="toggle-row">
@@ -187,42 +191,35 @@ function calcularTodo() {
 
     days.forEach(day => {
         const fecha = day.querySelector('.d-fecha').value;
-        const norm = parseFloat(day.querySelector('.d-norm').value) || 0;
-        const diurna = parseFloat(day.querySelector('.d-diurna').value) || 0;
-        const nocturna = parseFloat(day.querySelector('.d-nocturna').value) || 0;
+        const norm  = parseFloat(day.querySelector('.d-norm').value) || 0;
+        const h125  = parseFloat(day.querySelector('.d-125').value) || 0;
+        const h150  = parseFloat(day.querySelector('.d-150').value) || 0;
+        const h175  = parseFloat(day.querySelector('.d-175').value) || 0;
         const isDom = day.querySelector('.toggle-sm').classList.contains('on');
 
-        // Calcular usando calculateOvertimeTotal para aplicar multiplicadores correctos
         const result = window.calculator.calculateOvertimeTotal({
             baseRate: vh,
             normalHours: norm,
-            dayOvertime: diurna,
-            nightOvertime: nocturna,
+            hours125: h125,
+            hours150: h150,
+            hours175: h175,
             isSunday: isDom
         });
+
         const normalPay = result.normalPay;
-        const d1 = result.dayOvertime.firstTier;
-        const d2 = result.dayOvertime.secondTier;
-        const d1h = Math.min(2, diurna);
-        const d2h = Math.max(0, diurna - 2);
-        const n1 = result.nightOvertime.firstTier;
-        const n2 = result.nightOvertime.secondTier;
-        const n1h = Math.min(2, nocturna);
-        const n2h = Math.max(0, nocturna - 2);
-        const subtotal = result.subtotal;
-        const total = result.totalPay;
-        const totalUSD = window.calculator.convertToUSD(total, usdRate);
+        const subtotal  = result.subtotal;
+        const total     = result.totalPay;
+        const totalUSD  = window.calculator.convertToUSD(total, usdRate);
 
         grandTotal += total;
 
         // HTML del desglose para este día
         const fechaLabel = fmtFecha(fecha);
         breakdownHtml += `<div class="breakdown-day-label">${fechaLabel}${isDom ? '<span class="badge-dom">Dom/Festivo</span>' : ''}</div>`;
-        if (norm) breakdownHtml += `<div class="breakdown-row"><span>Base (${norm}h × ${fmtCLP(vh)})</span><span>${fmtCLP(normalPay)}</span></div>`;
-        if (d1) breakdownHtml += `<div class="breakdown-row"><span>Diurnas 1er tramo (${d1h}h × 1.5)</span><span>${fmtCLP(d1)}</span></div>`;
-        if (d2) breakdownHtml += `<div class="breakdown-row"><span>Diurnas 2do tramo (${d2h}h × 2.0)</span><span>${fmtCLP(d2)}</span></div>`;
-        if (n1) breakdownHtml += `<div class="breakdown-row"><span>Nocturnas 1er tramo (${n1h}h × 1.75)</span><span>${fmtCLP(n1)}</span></div>`;
-        if (n2) breakdownHtml += `<div class="breakdown-row"><span>Nocturnas 2do tramo (${n2h}h × 2.25)</span><span>${fmtCLP(n2)}</span></div>`;
+        if (norm)  breakdownHtml += `<div class="breakdown-row"><span>Base (${norm}h × ${fmtCLP(vh)})</span><span>${fmtCLP(normalPay)}</span></div>`;
+        if (h125)  breakdownHtml += `<div class="breakdown-row"><span>Extras ×1.25 (${h125}h)</span><span>${fmtCLP(result.pay125)}</span></div>`;
+        if (h150)  breakdownHtml += `<div class="breakdown-row"><span>Extras ×1.50 (${h150}h)</span><span>${fmtCLP(result.pay150)}</span></div>`;
+        if (h175)  breakdownHtml += `<div class="breakdown-row"><span>Extras ×1.75 (${h175}h)</span><span>${fmtCLP(result.pay175)}</span></div>`;
         if (isDom) {
             breakdownHtml += `<div class="breakdown-row subtotal"><span>Subtotal</span><span>${fmtCLP(subtotal)}</span></div>`;
             breakdownHtml += `<div class="breakdown-row"><span>Recargo domingo (×2)</span><span>${fmtCLP(total)}</span></div>`;
@@ -232,16 +229,13 @@ function calcularTodo() {
 
         // Entrada para historial
         newEntries.push({
-            timestamp: new Date().toISOString(),
+            timestamp:   new Date().toISOString(),
             fecha,
             baseRateCLP: Math.round(vh),
             normalHours: norm,
-            dayOvertime: diurna,
-            nightOvertime: nocturna,
-            dayOvertimeFirstTier: d1,
-            dayOvertimeSecondTier: d2,
-            nightOvertimeFirstTier: n1,
-            nightOvertimeSecondTier: n2,
+            hours125: h125, pay125: result.pay125,
+            hours150: h150, pay150: result.pay150,
+            hours175: h175, pay175: result.pay175,
             isSunday: isDom,
             totalCLP: Math.round(total),
             totalUSD,
@@ -292,20 +286,18 @@ function renderHistory() {
         totalUsd += (+e.totalUSD || 0);
         if (e.isSunday) festivos++;
 
-        const d1 = e.dayOvertimeFirstTier ? new Intl.NumberFormat('es-CL').format(Math.round(e.dayOvertimeFirstTier)) : '—';
-        const d2 = e.dayOvertimeSecondTier ? new Intl.NumberFormat('es-CL').format(Math.round(e.dayOvertimeSecondTier)) : '—';
-        const n1 = e.nightOvertimeFirstTier ? new Intl.NumberFormat('es-CL').format(Math.round(e.nightOvertimeFirstTier)) : '—';
-        const n2 = e.nightOvertimeSecondTier ? new Intl.NumberFormat('es-CL').format(Math.round(e.nightOvertimeSecondTier)) : '—';
+        const p125 = e.pay125 != null ? new Intl.NumberFormat('es-CL').format(Math.round(e.pay125)) : '—';
+        const p150 = e.pay150 != null ? new Intl.NumberFormat('es-CL').format(Math.round(e.pay150)) : '—';
+        const p175 = e.pay175 != null ? new Intl.NumberFormat('es-CL').format(Math.round(e.pay175)) : '—';
         const fechaLabel = fmtFecha(e.fecha || e.timestamp);
 
         rows += `<tr>
             <td>${fechaLabel}</td>
             <td>${new Intl.NumberFormat('es-CL').format(e.baseRateCLP)}</td>
             <td>${e.normalHours}</td>
-            <td>${d1}</td>
-            <td>${d2}</td>
-            <td>${n1}</td>
-            <td>${n2}</td>
+            <td>${p125}</td>
+            <td>${p150}</td>
+            <td>${p175}</td>
             <td>${e.isSunday ? 'Sí' : 'No'}</td>
             <td><strong>${new Intl.NumberFormat('es-CL').format(e.totalCLP)}</strong></td>
             <td>${(+e.totalUSD || 0).toFixed(2)}</td>

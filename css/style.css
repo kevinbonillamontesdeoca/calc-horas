@@ -113,6 +113,16 @@ header p {
     grid-template-columns: 1fr 1fr 1fr;
     gap: 8px;
 }
+.field-row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+@media (max-width: 480px) {
+    .field-row-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
 
 /* ── Valor hora resultado ── */
 .valor-hora-result {
